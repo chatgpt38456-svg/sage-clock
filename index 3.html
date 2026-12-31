@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Clover • Mini clock</title>
+<style>
+html,body{background:#181818}
+body{margin:0;height:100dvh;display:grid;place-items:center;color:#fff6e7}
+main{width:min(100vw,222dvh,380px);aspect-ratio:2.22;background:#505b32;border-radius:13%/29%;container-type:inline-size;position:relative}
+section{position:absolute;inset:4cqw;border:1.15cqw solid;border-radius:9cqw;display:grid;place-items:center}
+button{color:inherit;cursor:pointer;border:none;background:none;padding:2cqw;display:flex;align-items:center;gap:4cqw;border-radius:5cqw}
+svg{overflow:visible;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+</style><main><section><button id="clock" title="Switch between 12-hour and 24-hour time"></button></section></main>
+<script>
+const paths={
+0:'M5 1C-1 1 0 13 5 13S10 1 5 1M2 9L8 5',1:'M2 5L6 1L6 13',2:'M1 3Q6 -1 8 3Q10 6 2 13L9 13',3:'M2 2Q10 -1 7 5L4 6Q10 6 8 11Q6 15 1 12',4:'M8 13V1L1 9L9 9',5:'M9 1L2 1L2 6Q9 4 9 9Q9 15 1 12',6:'M8 2Q1 -1 1 9Q2 15 7 12C13 8 5 4 1 8',7:'M1 2L9 1Q5 8 5 13',8:'M5 7C-3 3 6 -1 8 2Q10 5 5 7C-5 11 6 16 9 11Q10 8 5 7',9:'M2 12Q10 16 9 5C8 -2 0 1 1 5Q2 10 9 6',
+A:'M0 13L5 1L10 13M2 9H8',D:'M1 2L2 13C14 10 10 -2 1 2',F:'M2 13L1 2L9 1M2 7H7',J:'M1 10Q2 15 7 12Q9 10 8 1M5 1H10',M:'M0 13L1 1L5 8L9 1L10 13',N:'M1 13V1L9 13V1',O:'M5 1C-2 1 0 14 5 13C12 13 10 1 5 1',S:'M9 2C1 -2 -2 6 5 7C13 9 7 16 1 12',T:'M0 2L10 1M5 2L6 13',W:'M0 1L2 13L5 6L8 13L11 1',
+a:'M8 6C0 1 -2 16 5 13Q8 12 8 6L9 13',b:'M1 1L2 13C13 14 10 1 2 7',c:'M8 6C0 2 -2 16 9 12',e:'M1 10Q12 9 8 6C2 1 -4 16 9 12',g:'M8 6C0 1 -2 16 5 12L8 7Q11 21 2 17',h:'M1 1L2 13Q3 4 7 6Q9 6 9 13',i:'M5 6L5 13M5 1V1.4',l:'M5 1L6 13',m:'M0 6L1 13Q1 0 5 8V13Q9 -2 10 13',n:'M1 5L2 13Q2 5 6 5Q9 5 9 13',o:'M5 5C0 5 -1 14 5 13C11 13 10 5 5 5',p:'M1 5L2 18M2 7C10 0 13 14 2 12',r:'M2 5L3 13Q2 6 8 5',s:'M8 6C1 2 -1 9 5 9C12 10 7 15 2 12',t:'M4 1Q3 16 9 12M1 6L8 5',u:'M1 5Q0 18 8 11L8 5L9 13',v:'M1 5L5 13L9 5',y:'M1 5L5 13M9 5L3 18','<':'M8 1L2 7L8 13','>':'M2 1L8 7L2 13'}
+function ink(str,size,step,weight){
+let w=(str.length-1)*step+10
+return '<svg aria-hidden="true" style="width:'+w*size+'cqw" viewBox="0 0 '+w+' 14" stroke-width="'+weight+'">'+[...str].map((c,i)=>'<path transform="translate('+i*step+' 0) rotate('+((c.charCodeAt(0)*3+i*5)%9-4)+' 5 7)" d="'+paths[c]+'"/>').join('')+'</svg>'}
+
+paths.P="M1 13V2C12 -2 12 9 1 8"
+paths[":"]="M5 4v.3M5 10v.3"
+const face=document.getElementById('clock')
+let full=false,last=''
+function tick(){
+ const d=new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0')
+ const time=(full?String(h).padStart(2,'0'):h%12||12)+':'+m+':'+String(d.getSeconds()).padStart(2,'0')
+ const suffix=full?'':h<12?'AM':'PM'
+ if(last===time+suffix)return
+ last=time+suffix
+ face.innerHTML=ink(time,full?.74:.61,14,2.15)+(full?'':ink(suffix,.39,15,2))
+ face.setAttribute('aria-label',time+' '+suffix+' — switch time format')
+}
+face.onclick=()=>{full=!full;tick()}
+tick()
+setInterval(tick,200)
+document.addEventListener('visibilitychange',tick)
+</script></html>
